@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البرنامج التفاعلي الشامل للتربية النفسية 2026 - 2027</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0fdf4; }
+        .slide { display: none; }
+        .slide.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        .tab-btn.active { background-color: #15803d; color: white; border-color: #15803d; transform: scale(1.02); }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tabs-scroll::-webkit-scrollbar { height: 6px; }
+        .tabs-scroll::-webkit-scrollbar-thumb { background-color: #16a34a; border-radius: 10px; }
+
+        .cover-frame {
+            border: 8px double #15803d;
+            outline: 2px solid #86efac;
+            outline-offset: -12px;
+            position: relative;
+        }
+
+        .edit-mode-active [contenteditable="true"] {
+            outline: 2px dashed #16a34a !important;
+            background-color: #f0fdf4 !important;
+            padding: 2px 4px;
+            border-radius: 6px;
+            cursor: text;
+        }
+
+        @media print {
+            nav, .no-print, button, input, select, .modal-backdrop, #smartAssistantPanel, #smartAssistantFab { display: none !important; }
+            body { background-color: white !important; font-size: 11pt; }
+            main { padding: 0 !important; }
+            .slide { display: block !important; page-break-after: always; }
+            .slide:last-child { page-break-after: avoid; }
+            .shadow-2xl, .shadow-md, .shadow-sm { box-shadow: none !important; }
+            .border-2 { border-width: 1px !important; }
+        }
+
+        /* تحسينات المرحلة الأولى: توافق الشاشات الصغيرة */
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { overflow-x: hidden; }
+        #editableArea { min-width: 0; width: 100%; }
+        #tabs-container { scrollbar-width: thin; }
+        input, select, textarea, button { max-width: 100%; }
+        table { min-width: 640px; }
+        @media (max-width: 640px) {
+            nav { padding: .5rem !important; }
+            nav > div { align-items: stretch !important; }
+            #tabs-container { width: 100%; max-width: 100%; padding-bottom: .4rem; }
+            nav .tab-btn { flex: 0 0 auto; }
+            nav > div > div:last-child { justify-content: flex-start !important; }
+            main { padding: .5rem !important; align-items: flex-start !important; }
+            #editableArea { padding: .75rem !important; border-radius: 1rem !important; min-height: 0 !important; gap: 1rem; }
+            .slide { overflow-wrap: anywhere; }
+            .cover-frame { border-width: 4px; padding: .75rem !important; }
+            .cover-frame > div:first-child { gap: .4rem; flex-wrap: wrap; justify-content: center; }
+            .cover-frame h1 { font-size: clamp(1.35rem, 6vw, 2rem) !important; }
+            .cover-frame h2 { font-size: 1rem !important; }
+            .cover-frame .grid { grid-template-columns: minmax(0, 1fr) !important; }
+            .grid { min-width: 0; }
+            .slide .flex { flex-wrap: wrap; }
+            .slide input, .slide select { min-width: 0; }
+            #sessionsTableBody td { vertical-align: top; }
+            #sessionSearch { width: 100%; }
+            #slide-number { margin: 0 .35rem; }
+            #smartAssistantPanel { width: calc(100vw - 1.5rem) !important; right: .75rem !important; left: .75rem !important; bottom: 4.5rem !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen relative text-gray-800">
+
+    <!-- شريط التحكم والتبويبات -->
+    <nav class="bg-white/95 backdrop-blur-md shadow-md p-3 sticky top-0 z-40 border-b border-green-200 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+            
+            <div class="flex gap-1.5 overflow-x-auto pb-1 tabs-scroll justify-start w-full md:w-auto flex-grow" id="tabs-container">
+                <button onclick="showSlide(0)" class="tab-btn active px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">الغلاف</button>
+                <button onclick="showSlide(1)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">سبتمبر</button>
+                <button onclick="showSlide(2)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">أكتوبر</button>
+                <button onclick="showSlide(3)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">نوفمبر</button>
+                <button onclick="showSlide(4)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">ديسمبر</button>
+                <button onclick="showSlide(5)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">يناير/فبراير</button>
+                <button onclick="showSlide(6)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">مارس</button>
+                <button onclick="showSlide(7)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">أبريل/مايو</button>
+                <button onclick="showSlide(8)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">تحضير معتمد 📝</button>
+                <button onclick="showSlide(9)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">المتفوقون 🌟</button>
+                <button onclick="showSlide(10)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">المتأخرون 📈</button>
+                <button onclick="showSlide(11)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">الموهوبون 🎨</button>
+                <button onclick="showSlide(12)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm">برنامج الدمج 🤝</button>
+                <button onclick="showSlide(13)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm bg-emerald-50">سجل الجلسات 📋</button>
+                <button onclick="showSlide(14)" class="tab-btn px-3 py-1.5 rounded-xl border border-green-700 font-bold text-green-800 text-xs whitespace-nowrap transition-all shadow-sm bg-emerald-50">مقياس سريع 📊</button>
+            </div>
+
+            <div class="flex items-center gap-1.5 w-full md:w-auto justify-end flex-wrap">
+                <span id="syncStatus" class="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded-lg">⚙️ جاهز</span>
+                <button onclick="toggleAssistant()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold py-1 px-2.5 rounded-xl text-xs shadow-md transition">🤖 المساعد الذكي</button>
+                <button id="editToggleBtn" onclick="toggleEditMode()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-1 px-2.5 rounded-xl text-xs shadow-md transition">✏️ تعديل الصفحة</button>
+                <button id="saveBtn" onclick="saveData()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-1 px-2.5 rounded-xl text-xs shadow-md transition hidden">💾 حفظ التغييرات</button>
+                <button onclick="exportDataJSON()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-2 rounded-xl text-xs shadow-sm transition" title="تصدير نسخة احتياطية">📥 احتياطي</button>
+                <button onclick="importDataJSON()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1 px-2 rounded-xl text-xs shadow-sm transition" title="استرجاع نسخة احتياطية">📤 استرجاع</button>
+                <button onclick="resetData()" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-1 px-2 rounded-xl text-xs shadow-sm transition" title="استعادة الأصلي">🔄</button>
+                <button onclick="window.print()" class="bg-red-700 hover:bg-red-800 text-white font-bold py-1 px-3 rounded-xl text-xs shadow-md transition">🖨️ PDF</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- المنطقة الرئيسية -->
+    <main class="flex-grow flex items-center justify-center p-3 md:p-6">
+        <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-green-500/30 p-5 md:p-8 min-h-[620px] flex flex-col justify-between transition-all" id="editableArea">
+
+            <!-- الشريحة 0: الغلاف -->
+            <div class="slide active cover-frame p-6 md:p-10 rounded-2xl bg-gradient-to-b from-white via-green-50/20 to-emerald-50/40 text-center my-auto space-y-6">
+                <div class="flex justify-between items-center text-xs md:text-sm font-bold text-green-900 border-b-2 border-green-600 pb-3">
+                    <div class="editable">وزارة التربية والتعليم والتعليم الفني</div>
+                    <div class="editable">مديرية التربية والتعليم</div>
+                    <div class="editable">توجيه التربية النفسية</div>
+                </div>
+
+                <div class="space-y-3 my-6">
+                    <div class="inline-block bg-green-700 text-white text-xs md:text-sm font-extrabold px-6 py-1.5 rounded-full shadow-md editable">البرنامج التفاعلي المعتمد</div>
+                    <h1 class="text-3xl md:text-5xl font-black text-green-900 leading-tight editable">الخطة والبرنامج الزمني للتربية النفسية</h1>
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-700 editable">للعام الدراسي 2026 / 2027 م</h2>
+                    <div class="w-40 h-1.5 bg-gradient-to-r from-green-400 via-green-600 to-green-800 mx-auto rounded-full my-2"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto text-right bg-white/80 p-4 rounded-2xl border border-green-200 shadow-sm text-xs md:text-sm">
+                    <div class="space-y-1">
+                        <p class="font-bold text-green-900">إعداد الأخصائي النفسي:</p>
+                        <p class="text-gray-800 font-extrabold text-sm md:text-base border-r-4 border-green-600 pr-2 editable">أ/ محمد عبدالوهاب القزاز</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="font-bold text-green-900">تحت إشراف وتوجيه الكرام:</p>
+                        <p class="text-gray-800 font-bold border-r-4 border-emerald-600 pr-2 editable">أ/ هويدا الجوجري</p>
+                        <p class="text-gray-800 font-bold border-r-4 border-emerald-600 pr-2 editable">أ/ منير أبو المجد</p>
+                    </div>
+                </div>
+
+                <div class="pt-4 no-print flex justify-center gap-3">
+                    <button onclick="nextSlide()" class="bg-gradient-to-r from-green-600 to-emerald-800 hover:from-green-700 hover:to-emerald-900 text-white font-black text-base md:text-lg py-3 px-10 rounded-2xl shadow-xl hover:scale-105 transition-all">
+                        بدء العرض التفاعلي 👈
+                    </button>
+                </div>
+            </div>
+
+            <!-- الشريحة 1: سبتمبر -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">خطة شهر سبتمبر - التهيئة والازدهار النفسي</h2>
+                    <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm editable">التهيئة والاستقبال</span>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100/60 rounded-2xl border border-green-300 shadow-sm space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded">الجلسة الإرشادية الشهريّة الأولى</span>
+                        <h3 class="font-bold text-green-900 text-lg mt-1 editable">العنوان: أنا أستحق أن أكون سعيداً ومفهوم الذات الإيجابي</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">🎯 الهدف العام والأهداف الإجرائية:</strong>
+                            <p class="text-gray-700 editable">• <strong>الهدف العام:</strong> بناء مفهوم إيجابي عن الذات والحد من القلق الأكاديمي المبدئي.<br>• <strong>معرفي:</strong> أن يعدد الطالب 3 ميزات شخصية متوفرة لديه.<br>• <strong>وجداني:</strong> أن يشعر الطالب بالارتياح والتقبل تجاه المدرسة.<br>• <strong>سلوكي:</strong> أن يشارك بفاعلية في تحديد أهدافه الشخصية للعام الجديد.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">💡 الفنيات والأدوات الإرشادية:</strong>
+                            <p class="text-gray-700 editable">• العصف الذهني • التغذية الراجعة التعزيزية • إيقاف الأفكار السلبية.<br>• <strong>الأدوات:</strong> بطاقات "شجرة الذات"، أوراق ملونة، ملصقات التقييم الذاتي.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-green-200 text-xs md:text-sm">
+                        <strong class="text-green-800 block mb-1">📌 محاور الجلسة والنشاط العملي التطبيقي:</strong>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 editable">
+                            <li><strong>المحور الأول:</strong> كسر الجليد ومناقشة التوقعات والمخاوف حول المرحلة الدراسية.</li>
+                            <li><strong>المحور الثاني:</strong> اكتشاف مكامن القوة الشخصية واستبدال نقد الذات بالتقبل المعتدل.</li>
+                            <li><strong>النشاط التطبيقي:</strong> تصميم "درع الإنجاز" الشغفي، ويكتب الطالب بداخله أهدافه ونقاط قوته.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 2: أكتوبر -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">خطة شهر أكتوبر - الصحة النفسية وضبط الانفعالات</h2>
+                    <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm editable">التوعية والصحة النفسية</span>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100/60 rounded-2xl border border-green-300 shadow-sm space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded">الجلسة الإرشادية الشهريّة الثانية</span>
+                        <h3 class="font-bold text-green-900 text-lg mt-1 editable">العنوان: إدارة المشاعر والضبط الانفعالي والتعبير التوكيدي</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">🎯 الهدف العام والأهداف الإجرائية:</strong>
+                            <p class="text-gray-700 editable">• <strong>الهدف العام:</strong> تدريب الطالب على ضبط الانفعالات والتعبير الحازم المتزن.<br>• <strong>معرفي:</strong> أن يميز الطالب بين السلوك السلبي، التوكيدي، والعدواني.<br>• <strong>وجداني:</strong> أن يتقبل مشاعر الغضب كاستجابة طبيعية ويحسن إدارتها.<br>• <strong>سلوكي:</strong> أن يطبق رسالة (الأنا I-Message) في المواقف الضاغطة.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">💡 الفنيات والأدوات الإرشادية:</strong>
+                            <p class="text-gray-700 editable">• لعب الأدوار (Role Playing) • التدريب على التوكيدية • الاسترخاء العضلي والتنفس البطني.<br>• <strong>الأدوات:</strong> مقياس درج الغضب، مشاهد تمثيلية سينمائية قصيرة.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-green-200 text-xs md:text-sm">
+                        <strong class="text-green-800 block mb-1">📌 محاور الجلسة والنشاط العملي التطبيقي:</strong>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 editable">
+                            <li><strong>المحور الأول:</strong> التعرف على المحفزات الانفعالية والأعراض الجسدية للغضب.</li>
+                            <li><strong>المحور الثاني:</strong> صياغة المواقف باستخدام أسلوب "أنا أشعر بـ... عندما... وأفضل أن...".</li>
+                            <li><strong>النشاط التطبيقي:</strong> تمرين "بوصلة المشاعر" ومحاكاة مواقف التعارض مع الأقران بنجاح.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 3: نوفمبر -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">خطة شهر نوفمبر - المهارات المعرفية الحياتية</h2>
+                    <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm editable">المهارات الحياتية</span>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100/60 rounded-2xl border border-green-300 shadow-sm space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded">الجلسة الإرشادية الشهريّة الثالثة</span>
+                        <h3 class="font-bold text-green-900 text-lg mt-1 editable">العنوان: قوة التفكير الإيجابي وإعادة التأطير المعرفي</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">🎯 الهدف العام والأهداف الإجرائية:</strong>
+                            <p class="text-gray-700 editable">• <strong>الهدف العام:</strong> تفكيك التشوهات المعرفية وتدريب الطالب على التفكير المرن.<br>• <strong>معرفي:</strong> أن يتعرف على أخطاء التفكير مثل التهويل والتعميم.<br>• <strong>وجداني:</strong> أن يكتسب التفاؤل الواقعي والمرونة النفسية.<br>• <strong>سلوكي:</strong> أن يستبدل العبارات المحبطة ببدائل منطقية عملية.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">💡 الفنيات والأدوات الإرشادية:</strong>
+                            <p class="text-gray-700 editable">• إعادة التشكيل المعرفي (Cognitive Reframing) • الحوار السقراطي • نموذج (A-B-C).<br>• <strong>الأدوات:</strong> جدول رصد الأفكار الآلية، أوراق عمل التفكير المرن.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-green-200 text-xs md:text-sm">
+                        <strong class="text-green-800 block mb-1">📌 محاور الجلسة والنشاط العملي التطبيقي:</strong>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 editable">
+                            <li><strong>المحور الأول:</strong> كيف تصنع أفكارنا مشاعرنا وسلوكياتنا اليومية؟</li>
+                            <li><strong>المحور الثاني:</strong> اكتشاف وتحليل فخاخ التفكير اللاعقلاني ودحضها.</li>
+                            <li><strong>النشاط التطبيقي:</strong> ورشة "نظارة التفكير" الملونة لتحويل الأفكار المظلمة إلى فاعلية بناءة.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 4: ديسمبر -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">خطة شهر ديسمبر - إدارة قلق الاختبارات</h2>
+                    <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm editable">الاستعداد للامتحانات</span>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100/60 rounded-2xl border border-green-300 shadow-sm space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded">الجلسة الإرشادية الشهريّة الرابعة</span>
+                        <h3 class="font-bold text-green-900 text-lg mt-1 editable">العنوان: التغلب على قلق الامتحان واستراتيجيات المذاكرة الذكية</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">🎯 الهدف العام والأهداف الإجرائية:</strong>
+                            <p class="text-gray-700 editable">• <strong>الهدف العام:</strong> خفض التوتر والارتباك قبل وأثناء امتحانات الفصل الأول.<br>• <strong>معرفي:</strong> أن يستوعب الطالب الفرق بين القلق الدافع والقلق المعطل.<br>• <strong>وجداني:</strong> أن ينمي الشعور بالكفاءة الذاتية والاطمئنان النفسي.<br>• <strong>سلوكي:</strong> أن يتقن تنظيم الوقت باستخدام جدول ذاكي وتدريبات التنفس.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">💡 الفنيات والأدوات الإرشادية:</strong>
+                            <p class="text-gray-700 editable">• التلخيص وتدوين الخرائط الذهنية • تقنية بومودورو • الاسترخاء التخيلي الموجه.<br>• <strong>الأدوات:</strong> مخططات وقت ذاكية، مقياس قلق الامتحان الميسر.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-green-200 text-xs md:text-sm">
+                        <strong class="text-green-800 block mb-1">📌 محاور الجلسة والنشاط العملي التطبيقي:</strong>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 editable">
+                            <li><strong>المحور الأول:</strong> التنظيم الزمني وقواعد المراجعة ذات التركيز العالي.</li>
+                            <li><strong>المحور الثاني:</strong> إدارة وقت ورقة الإجابة والتعامل مع فترات التشتت أثناء الاختبار.</li>
+                            <li><strong>النشاط التطبيقي:</strong> تطبيق جلسة استرخاء جماعية وعمل "خارطة طريق الامتحان".</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 5: يناير/فبراير -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">خطة يناير / فبراير - التجديد والدافعية</h2>
+                    <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm editable">الفصل الدراسي الثاني</span>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100/60 rounded-2xl border border-green-300 shadow-sm space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded">الجلسة الإرشادية الشهريّة الخامسة</span>
+                        <h3 class="font-bold text-green-900 text-lg mt-1 editable">العنوان: التجديد الذاتي وتحديد أهداف الفصل الثاني بثبات</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">🎯 الهدف العام والأهداف الإجرائية:</strong>
+                            <p class="text-gray-700 editable">• <strong>الهدف العام:</strong> استعادة الشغف والدافعية وتصحيح المسار الدراسي.<br>• <strong>معرفي:</strong> أن يحلل الطالب نقاط تعثره أو إنجازه في الفصل الأول موضوعياً.<br>• <strong>وجداني:</strong> أن يتقبل نتائج الماضي بروح التحدي والمسؤولية.<br>• <strong>سلوكي:</strong> أن يصيغ أهدافاً محددة وقابلة للقياس (SMART Goals).</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">💡 الفنيات والأدوات الإرشادية:</strong>
+                            <p class="text-gray-700 editable">• تحديد الأهداف الذكية • حل المشكلات • التعزيز الذاتي المتدرج.<br>• <strong>الأدوات:</strong> وثيقة "عقد التحدي الشخصي"، بطاقات قياس الأهداف.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-green-200 text-xs md:text-sm">
+                        <strong class="text-green-800 block mb-1">📌 محاور الجلسة والنشاط العملي التطبيقي:</strong>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 editable">
+                            <li><strong>المحور الأول:</strong> التقييم الذاتي غير المحبط للدرجات والعادات الدراسية.</li>
+                            <li><strong>المحور الثاني:</strong> وضع خطة انطلاقة جديدة لتفادي التسويف والإجهاد.</li>
+                            <li><strong>النشاط التطبيقي:</strong> كتابة وثيقة "عقد التحدي الذاتي" والتوقيع عليها للالتزام الشخصي.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 6: مارس -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">خطة شهر مارس - الذكاء الاجتماعي ومكافحة التنمر</h2>
+                    <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm editable">العلاقات والعاطفة النفسية</span>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100/60 rounded-2xl border border-green-300 shadow-sm space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded">الجلسة الإرشادية الشهريّة السادسة</span>
+                        <h3 class="font-bold text-green-900 text-lg mt-1 editable">العنوان: المهارات الاجتماعية ونشر ثقافة قبول الاختلاف ومناهضة التنمر</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">🎯 الهدف العام والأهداف الإجرائية:</strong>
+                            <p class="text-gray-700 editable">• <strong>الهدف العام:</strong> خلق بيئة مدرسية آمنة قائمة على التعاطف والاحترام المتبادل.<br>• <strong>معرفي:</strong> أن يحدد أشكال التنمر (اللفظي، الاجتماعي، الإلكتروني).<br>• <strong>وجداني:</strong> أن ينمي الشعور بمسؤولية حماية الآخرين وعدم التفرج.<br>• <strong>سلوكي:</strong> أن يمارس مهارات مساندة الرفاق والتصدي الإيجابي.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">💡 الفنيات والأدوات الإرشادية:</strong>
+                            <p class="text-gray-700 editable">• السيكودراما (Drama in Education) • التعاطف الوجداني • النمذجة الإيجابية.<br>• <strong>الأدوات:</strong> كروت سيناريوهات تفاعلية، صندوق الملاحظات الآمن.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-green-200 text-xs md:text-sm">
+                        <strong class="text-green-800 block mb-1">📌 محاور الجلسة والنشاط العملي التطبيقي:</strong>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 editable">
+                            <li><strong>المحور الأول:</strong> فهم ديناميكية التنمر والأثر النفسي الواقع على المتضرر.</li>
+                            <li><strong>المحور الثاني:</strong> كيف تكون مسانداً إيجابياً (Upstander) شجاعاً وحكيماً؟</li>
+                            <li><strong>النشاط التطبيقي:</strong> أداء مشهد مسرحي تفاعلي وقصير يبرز كيفية توقيف موقف تنمر باحترافية.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 7: أبريل/مايو -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">خطة أبريل / مايو - الثبات والانطلاق الختامي</h2>
+                    <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-bold shadow-sm editable">حصاد العام</span>
+                </div>
+                <div class="p-4 bg-gradient-to-br from-green-50 to-emerald-100/60 rounded-2xl border border-green-300 shadow-sm space-y-3">
+                    <div>
+                        <span class="text-xs font-bold text-green-700 bg-green-200 px-2 py-0.5 rounded">الجلسة الإرشادية الشهريّة السابعة</span>
+                        <h3 class="font-bold text-green-900 text-lg mt-1 editable">العنوان: الثبات الانفعالي والمحافظة على طاقة النجاح الختامي</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs md:text-sm">
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">🎯 الهدف العام والأهداف الإجرائية:</strong>
+                            <p class="text-gray-700 editable">• <strong>الهدف العام:</strong> المحافظة على أعلى مستويات التركيز والاتزان في ختام العام.<br>• <strong>معرفي:</strong> أن يستوعب أهمية التوازن بين الجهد البدني والراحة النفسية.<br>• <strong>وجداني:</strong> الشعور بالفخر بالإنجاز واستشعار الثقة والتفاؤل.<br>• <strong>سلوكي:</strong> اتباع نمط حياة منظم قبل الامتحانات النهائية.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-green-200">
+                            <strong class="text-green-800 block mb-1">💡 الفنيات والأدوات الإرشادية:</strong>
+                            <p class="text-gray-700 editable">• إدارة الإجهاد النفسي (Stress Management) • التحفيز الذاتي • الدعم الجماعي.<br>• <strong>الأدوات:</strong> ملصقات الشحن الإيجابي، جداول المتابعة الختامية.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-green-200 text-xs md:text-sm">
+                        <strong class="text-green-800 block mb-1">📌 محاور الجلسة والنشاط العملي التطبيقي:</strong>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1 editable">
+                            <li><strong>المحور الأول:</strong> الوقاية من الإنهاك النفسي والدراسي في الأسابيع الأخيرة.</li>
+                            <li><strong>المحور الثاني:</strong> تنظيم التغذية، النوم، والتركيز أثناء اللحظات الحاسمة.</li>
+                            <li><strong>النشاط التطبيقي:</strong> تصميم قائمتك الشخصية لـ "شحن الطاقة الإيجابية" اليومية.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 8: تحضير معتمد -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">نموذج تحضير جلسة إرشادية معتمدة 📝</h2>
+                </div>
+                <div class="p-3 bg-white border-r-4 border-green-600 shadow-sm rounded-lg text-xs md:text-sm space-y-2">
+                    <div>
+                        <h3 class="font-bold text-green-900">الأهداف الإجرائية للجلسة:</h3>
+                        <p class="text-gray-700 mt-1 editable">• أن يحدد الطالب نقطتي قوة في شخصيته بدقة.<br>• أن يمارس الطالب فنية التنفس العميق للتحكم في التوتر بفاعلية.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-green-900">الفنيات والأساليب الإرشادية:</h3>
+                        <p class="text-gray-700 mt-1 editable">• المناقشة والحوار • النمذجة السلوكية • إعادة التشكيل المعرفي • الواجب المنزلي.</p>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-green-900">خطوات التنفيذ والأدوات المستخدمة:</h3>
+                        <p class="text-gray-700 mt-1 editable">• التهيئة والترحيب (5 دقائق) • الشرح والتطبيقي التفاعلي (25 دقيقة) • التلخيص والتقييم الختامي (10 دقائق).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 9: المتفوقون -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">برنامج رعاية الطلاب المتفوقين دراسياً 🌟</h2>
+                </div>
+                <div class="p-4 bg-yellow-50/80 rounded-2xl border border-yellow-300 shadow-sm text-xs md:text-sm space-y-3">
+                    <div class="bg-white p-3 rounded-xl border border-yellow-200">
+                        <h3 class="font-bold text-yellow-900 mb-1">🔍 آليات الاكتشاف والتصنيف:</h3>
+                        <p class="text-gray-700 editable">• حصر نتائج الاختبارات السابقة (الحاصلون على 85% فأكثر).<br>• ترشيحات معلمي المواد للطلاب ذوي الفهم السريع.<br>• تطبيق مقاييس الدافعية للإنجاز والتفكير الناقد.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-yellow-200">
+                        <h3 class="font-bold text-yellow-900 mb-1">🎯 محاور الخدمات الإرشادية المتقدمة:</h3>
+                        <p class="text-gray-700 editable">• <strong>التوجيه الأكاديمي:</strong> مهارات التفكير العليا (التحليل، التركيب، والتقييم).<br>• <strong>إدارة القلق والكمال المفرط:</strong> حمايتهم من ضغوط الشغف الزائد بالدرجات.<br>• <strong>تنمية القيادة:</strong> إسناد أدوار قيادية ومجموعات التعلم بالقرين (Peer Tutoring).</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-yellow-200">
+                        <h3 class="font-bold text-yellow-900 mb-1">📌 الأنشطة والتكريم الميداني:</h3>
+                        <p class="text-gray-700 editable">• تنظيم "لوحة شرف المتفوقين" بالمدرسة وتكريمهم في الإذاعة.<br>• ورش عمل حول مهارات البحث العلمي والذكاء الاصطناعي في التعليم.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 10: المتأخرون -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">برنامج رعاية المتأخرين دراسياً 📈</h2>
+                </div>
+                <div class="p-4 bg-orange-50/80 rounded-2xl border border-orange-300 shadow-sm text-xs md:text-sm space-y-3">
+                    <div class="bg-white p-3 rounded-xl border border-orange-200">
+                        <h3 class="font-bold text-orange-900 mb-1">🔍 التشخيص الميداني وتحديد العوامل:</h3>
+                        <p class="text-gray-700 editable">• تصنيف أسباب التأخر (عوامل نفسية، أسرية، ضعف مهارات المذاكرة، أو ظروف صحية).<br>• تطبيق اختبارات تشخيص نمط التعلم والتكيف المدرسي.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-orange-200">
+                        <h3 class="font-bold text-orange-900 mb-1">🎯 الخطة الإرشادية والعلاجية:</h3>
+                        <p class="text-gray-700 editable">• <strong>الجلسات الفردية:</strong> تعديل القناعات المحبطة حول القدرة على النجاح.<br>• <strong>التحفيز المتدرج:</strong> وضع أهداف قصيرة المدى وتكريم أي تحسن جزئي.<br>• <strong>التنسيق الأسري والمدرسي:</strong> بناء خطة استذكار منزلية ومتابعة أسبوعية مع المعلمين.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-orange-200">
+                        <h3 class="font-bold text-orange-900 mb-1">📌 الأنشطة والمتابعة الميدانية:</h3>
+                        <p class="text-gray-700 editable">• بطاقة "متابعة المستوى التحصيلي الأسبوعية".<br>• إدماج الطالب في مجموعات تقوية داعمة بيئياً ونفسياً.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 11: الموهوبون -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">برنامج اكتشاف ورعاية الطلاب الموهوبين 🎨</h2>
+                </div>
+                <div class="p-4 bg-purple-50/80 rounded-2xl border border-purple-300 shadow-sm text-xs md:text-sm space-y-3">
+                    <div class="bg-white p-3 rounded-xl border border-purple-200">
+                        <h3 class="font-bold text-purple-900 mb-1">🔍 اكتشاف مجالات الموهبة:</h3>
+                        <p class="text-gray-700 editable">• الموهبة الأدبية (الشعر، الكتابة)، الفنية (الرسم، التصميم)، العلمية والابتكار، والرياضية.<br>• استمارات الملاحظة السلوكية وترشيحات رواد الفصول.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-purple-200">
+                        <h3 class="font-bold text-purple-900 mb-1">🎯 خدمات الرعاية والتوجيه النفسي:</h3>
+                        <p class="text-gray-700 editable">• توفير بيئة مشجعة تمنع الانكفاء النفسي أو الخجل الاجتماعي.<br>• تدريب الطالب على مهارات عرض الذات والتفكير الإبداعي (SCAMPER).</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-purple-200">
+                        <h3 class="font-bold text-purple-900 mb-1">📌 المخرجات والمعارض المدرسية:</h3>
+                        <p class="text-gray-700 editable">• تنظيم "معارض ومسابقات الموهوبين" السنوية بالتعاون مع التربية الاجتماعية والفنية.<br>• تمثيل المدرسة في المسابقات الرسمية والمؤسسات الفكرية الخارجية.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 12: الدمج -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-green-500 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800 editable">برنامج الطلاب المدمجين وذوي الإعاقة 🤝</h2>
+                </div>
+                <div class="p-4 bg-blue-50/80 rounded-2xl border border-blue-300 shadow-sm text-xs md:text-sm space-y-3">
+                    <div class="bg-white p-3 rounded-xl border border-blue-200">
+                        <h3 class="font-bold text-blue-900 mb-1">🔍 التكيف الميداني والتقييم النفسي:</h3>
+                        <p class="text-gray-700 editable">• دراسة التقارير الطبية والنفسية المعتمدة والتأكد من ملاءمة التسهيلات.<br>• التقييم المستمر للتكيف مع مجتمع المدرسة وتكوين الصداقات.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-blue-200">
+                        <h3 class="font-bold text-blue-900 mb-1">🎯 الدعم النفسي والاجتماعي:</h3>
+                        <p class="text-gray-700 editable">• <strong>تعديل السلوك وتنمية المهارات:</strong> تعزيز الاستقلالية وحل مشكلات النطق أو التشتت.<br>• <strong>تأهيل مجتمع الرفاق:</strong> نشر ثقافة القبول والمساعدة الإيجابية بدون إشعار بالطرح الذاتي.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-blue-200">
+                        <h3 class="font-bold text-blue-900 mb-1">📌 المتابعة وتسهيلات الاختبارات:</h3>
+                        <p class="text-gray-700 editable">• التنسيق مع معلمي الفصل لإعداد الملاحظات وتكييف أساليب الامتحانات.<br>• إشراكهم الفعال في الأنشطة والرحلات والفعاليات المدرسية.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الشريحة 13: سجل الجلسات الميداني الإرشادي -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-emerald-600 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800">📋 سجل متابعة الجلسات والإرشاد الفردي/الجماعي</h2>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold">أداة عمل ميدانية</span>
+                </div>
+                
+                <!-- نموذج إضافة جلسة -->
+                <div class="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200 space-y-3 no-print text-xs md:text-sm">
+                    <h3 class="font-bold text-emerald-900">➕ تسجيل جلسة إرشادية جديدة:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                        <input type="date" id="sessDate" class="p-2 rounded-lg border border-emerald-300">
+                        <input type="text" id="sessStudent" placeholder="اسم الطالب / الفصل" class="p-2 rounded-lg border border-emerald-300">
+                        <select id="sessType" class="p-2 rounded-lg border border-emerald-300">
+                            <option value="فردي - سلوكي">فردي - سلوكي</option>
+                            <option value="فردي - تحصيلي">فردي - تحصيلي</option>
+                            <option value="جماعي - إرشادي">جماعي - إرشادي</option>
+                            <option value="متابعة دمج">متابعة دمج</option>
+                            <option value="رعاية موهبة">رعاية موهبة</option>
+                            <option value="رعاية تفوق">رعاية تفوق</option>
+                        </select>
+                        <input type="text" id="sessGoal" placeholder="موضوع الجلسة / الهدف" class="p-2 rounded-lg border border-emerald-300">
+                        <input type="date" id="sessDueDate" class="p-2 rounded-lg border border-emerald-300" title="الموعد المستهدف للمتابعة">
+                        <select id="sessStatus" class="p-2 rounded-lg border border-emerald-300"><option value="لم تبدأ">لم تبدأ</option><option value="تمت">تمت</option><option value="مؤجلة">مؤجلة</option></select>
+                    </div>
+                    <div class="flex justify-between items-center pt-1">
+                        <input type="text" id="sessNotes" placeholder="التوصيات والواجب الإرشادي..." class="p-2 rounded-lg border border-emerald-300 flex-grow ml-2">
+                        <button onclick="addSessionRecord()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-4 rounded-xl transition shadow-md whitespace-nowrap">إضافة للسجل</button>
+                    </div>
+                </div>
+
+                <!-- البحث في سجل الجلسات -->
+                <div class="no-print flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                    <label for="sessionSearch" class="font-bold text-emerald-900 text-sm">بحث في السجل:</label>
+                    <input id="sessionSearch" type="search" oninput="renderSessionsTable()" placeholder="ابحث بالطالب أو الفصل أو الموضوع أو التوصيات..." class="p-2 rounded-lg border border-emerald-300 flex-1 min-w-0" aria-label="بحث في سجل الجلسات">
+                    <button type="button" onclick="exportSessionsCSV()" class="bg-sky-700 hover:bg-sky-800 text-white font-bold py-2 px-3 rounded-lg text-sm whitespace-nowrap">تصدير النتائج CSV</button>
+                    <span id="sessionCount" class="text-xs text-gray-600" aria-live="polite"></span>
+                    <button type="button" onclick="window.print()" class="bg-gray-700 text-white font-bold py-2 px-3 rounded-lg text-sm">طباعة السجل</button>
+                </div>
+
+                <!-- جدول الجلسات المسجلة -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs md:text-sm text-right border-collapse border border-green-200 rounded-xl overflow-hidden shadow-sm">
+                        <thead class="bg-green-700 text-white">
+                            <tr>
+                                <th class="p-2 border border-green-600">التاريخ</th>
+                                <th class="p-2 border border-green-600">اسم الطالب / الفصل</th>
+                                <th class="p-2 border border-green-600">نوع الجلسة</th>
+                                <th class="p-2 border border-green-600">الموضوع / الهدف</th>
+                                <th class="p-2 border border-green-600">التوصيات والنتائج</th>
+                                <th class="p-2 border border-green-600">الحالة / موعد المتابعة</th>
+                                <th class="p-2 border border-green-600 no-print">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionsTableBody" class="bg-white divide-y divide-green-100">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <section class="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-amber-900">📈 ملخص متابعة الخطة</h3><button type="button" onclick="window.print()" class="no-print bg-amber-700 text-white rounded-lg px-3 py-2 text-sm">طباعة التقرير</button></div>
+                <div id="planSummary" class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm" aria-live="polite"></div>
+                <p id="nextMeetingNotice" class="text-sm text-amber-900"></p>
+            </section>
+
+            <!-- سجل الاجتماعات الدورية كل 15 يومًا المرتبطة بمتابعة جلسات الخطة -->
+            <section class="bg-indigo-50/60 p-4 rounded-2xl border border-indigo-200 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="font-bold text-indigo-900">🗓️ سجل الاجتماعات الدورية — كل 15 يومًا حسب جلسات الخطة</h3>
+                    <div class="flex items-center gap-2"><span class="text-xs text-indigo-800">تُراجع الجلسات المنفذة والتوصيات والخطوات التالية</span><button type="button" onclick="exportMeetingsCSV()" class="no-print bg-indigo-700 text-white rounded-lg px-3 py-2 text-sm">تصدير الاجتماعات CSV</button></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2 no-print">
+                    <input type="date" id="meetingDate" class="p-2 rounded-lg border border-indigo-300" aria-label="تاريخ الاجتماع">
+                    <input type="text" id="meetingSessions" class="p-2 rounded-lg border border-indigo-300" placeholder="الجلسات / موضوعات الخطة التي تمت مراجعتها">
+                    <input type="text" id="meetingAttendees" class="p-2 rounded-lg border border-indigo-300" placeholder="الحضور">
+                    <textarea id="meetingDecisions" class="p-2 rounded-lg border border-indigo-300 md:col-span-2" rows="2" placeholder="ملخص المناقشة والقرارات والتوصيات"></textarea>
+                    <div class="flex gap-2 flex-wrap"><button type="button" id="meetingSaveButton" onclick="addMeetingRecord()" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 px-4 rounded-xl">تسجيل الاجتماع</button><button type="button" id="meetingCancelEdit" onclick="cancelMeetingEdit()" class="hidden bg-gray-500 text-white font-bold py-2 px-4 rounded-xl">إلغاء التعديل</button></div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs md:text-sm text-right border-collapse border border-indigo-200">
+                        <thead class="bg-indigo-700 text-white"><tr><th class="p-2 border">التاريخ</th><th class="p-2 border">جلسات / موضوعات الخطة</th><th class="p-2 border">الحضور</th><th class="p-2 border">القرارات والتوصيات</th><th class="p-2 border no-print">إجراء</th></tr></thead>
+                        <tbody id="meetingsTableBody" class="bg-white"></tbody>
+                    </table>
+                </div>
+                <p class="text-xs text-indigo-800">تنبيه: السجل لا ينشئ اجتماعات تلقائيًا؛ سجّل الاجتماع الفعلي بعد مراجعة جلسات الخطة، مع مراعاة الفاصل الدوري البالغ 15 يومًا.</p>
+            </section>
+
+            <!-- الشريحة 14: التقييم والمقياس النفسي السريع -->
+            <div class="slide space-y-4">
+                <div class="flex justify-between items-center border-b-2 border-emerald-600 pb-2">
+                    <h2 class="text-xl md:text-2xl font-bold text-green-800">📊 أداة الفرز والتقييم النفسي والمدرسي السريع</h2>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold">مقياس تقدير الدافعية والتكيف</span>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-emerald-200 space-y-4 text-xs md:text-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-emerald-50 p-3 rounded-xl">
+                        <div>
+                            <label class="font-bold text-emerald-900 block mb-1">اسم الطالب المعاين:</label>
+                            <input type="text" id="quizStudentName" placeholder="أدخل اسم الطالب..." class="w-full p-2 rounded-lg border border-emerald-300">
+                        </div>
+                        <div>
+                            <label class="font-bold text-emerald-900 block mb-1">الصف / الفصل:</label>
+                            <input type="text" id="quizStudentClass" placeholder="مثال: 1 / 2 ثانوي" class="w-full p-2 rounded-lg border border-emerald-300">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-green-900">بنود التقييم السريع (اختر من 1 إلى 5):</h3>
+                        
+                        <div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg">
+                            <span>1. الانتظام والتكيف مع الجو المدرسي:</span>
+                            <select class="quiz-score p-1 rounded border border-gray-300"><option value="1">1 (ضعيف)</option><option value="2">2</option><option value="3" selected>3 (متوسط)</option><option value="4">4</option><option value="5">5 (ممتاز)</option></select>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg">
+                            <span>2. الدافعية للتحصيل والاستيعاب الدراسي:</span>
+                            <select class="quiz-score p-1 rounded border border-gray-300"><option value="1">1 (ضعيف)</option><option value="2">2</option><option value="3" selected>3 (متوسط)</option><option value="4">4</option><option value="5">5 (ممتاز)</option></select>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg">
+                            <span>3. التواصل الاجتماعي مع الأقران والمعلمين:</span>
+                            <select class="quiz-score p-1 rounded border border-gray-300"><option value="1">1 (ضعيف)</option><option value="2">2</option><option value="3" selected>3 (متوسط)</option><option value="4">4</option><option value="5">5 (ممتاز)</option></select>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg">
+                            <span>4. الاتزان الانفعالي والتحكم في الغضب:</span>
+                            <select class="quiz-score p-1 rounded border border-gray-300"><option value="1">1 (ضعيف)</option><option value="2">2</option><option value="3" selected>3 (متوسط)</option><option value="4">4</option><option value="5">5 (ممتاز)</option></select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex justify-between items-center gap-2 flex-wrap">
+                        <button onclick="calculateQuiz()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-6 rounded-xl shadow-md transition">حساب التقييم والتوصية</button>
+                        <div id="quizResult" class="font-bold text-sm text-green-900 bg-green-100 p-2 rounded-xl border border-green-300 hidden"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التنقل السفلية -->
+            <div class="flex justify-between items-center pt-3 border-t border-gray-200 mt-3 no-print">
+                <button onclick="prevSlide()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-5 rounded-xl transition text-xs md:text-sm shadow-sm">السابق</button>
+                <span id="slide-number" class="text-xs md:text-sm font-bold text-green-800 bg-green-100 px-3 py-1 rounded-full">1 / 15</span>
+                <button onclick="nextSlide()" class="bg-green-700 hover:bg-green-800 text-white font-bold py-2 px-5 rounded-xl transition text-xs md:text-sm shadow-md">التالي</button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- زر ولوحة المساعد الذكي للإرشاد النفسي والبحث السحابي و GitHub -->
+    <button id="smartAssistantFab" onclick="toggleAssistant()" class="fixed bottom-5 left-5 z-50 bg-teal-700 hover:bg-teal-800 text-white font-bold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2 text-xs md:text-sm transition no-print">
+        <span>🤖</span>
+        <span>المساعد الذكي والسحابة</span>
+    </button>
+
+    <div id="smartAssistantPanel" class="hidden fixed bottom-20 left-5 z-50 w-96 max-w-[92vw] max-h-[82vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border-2 border-teal-600 p-4 space-y-3 text-xs md:text-sm no-print">
+        <div class="flex items-center justify-between border-b border-teal-100 pb-2">
+            <div>
+                <h3 class="font-extrabold text-teal-900">🤖 المساعد الذكي والبحث في السحابة / GitHub</h3>
+                <p class="text-[11px] text-gray-500">بحث في GitHub والسحابة والخطط + توليد توصيات الجلسات</p>
+            </div>
+            <button onclick="toggleAssistant()" class="text-gray-500 hover:text-red-600 font-bold px-2">✕</button>
+        </div>
+
+        <!-- إعداد رابط السحابة أو GitHub -->
+        <details class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+            <summary class="cursor-pointer font-bold text-slate-700 text-xs">☁️ إعدادات الربط السحابي (GitHub Raw / Google Apps Script)</summary>
+            <div class="mt-2 space-y-1.5">
+                <input type="url" id="cloudEndpointInput" placeholder="https://raw.githubusercontent.com/user/repo/main/data.json" class="w-full p-1.5 rounded-lg border border-slate-300 text-xs" dir="ltr">
+                <div class="flex gap-1.5 items-center flex-wrap">
+                    <button type="button" onclick="saveCloudEndpoint()" class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-1 px-2.5 rounded-lg text-xs">حفظ الرابط</button>
+                    <span id="cloudBadge" class="text-[11px] text-gray-600">وضع البحث المحلي</span>
+                </div>
+            </div>
+        </details>
+
+        <!-- قسم البحث السحابي والشامل -->
+        <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-2.5 space-y-2">
+            <label for="aiCloudSearchInput" class="font-bold text-sky-900 block">🔍 البحث في GitHub / السحابة وسجلات البرنامج:</label>
+            <div class="flex gap-1.5">
+                <input type="search" id="aiCloudSearchInput" placeholder="ابحث باسم طالب، فصل، جلسة، أو شهر..." class="flex-1 p-2 rounded-xl border border-sky-300 text-xs bg-white" onkeydown="if(event.key==='Enter') searchCloudAndLocal()">
+                <button type="button" onclick="searchCloudAndLocal()" class="bg-sky-700 hover:bg-sky-800 text-white font-bold px-3 rounded-xl text-xs">بحث</button>
+            </div>
+            <div id="aiCloudResults" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+        </div>
+
+        <!-- قسم توليد الخطط والتوصيات الإرشادية -->
+        <div class="space-y-2 border-t border-gray-100 pt-2">
+            <label for="aiCaseTopic" class="font-bold text-teal-900 block">🎯 توليد مقترح إرشادي جاهز:</label>
+            <select id="aiCaseTopic" onchange="generateSmartSuggestion()" class="w-full p-2 rounded-xl border border-teal-300 bg-teal-50/40">
+                <option value="exam_anxiety">قلق الاختبارات وصعوبة تنظيم الوقت</option>
+                <option value="low_motivation">ضعف الدافعية والتأخر التحصيلي</option>
+                <option value="anger_control">الاندفاع والغضب والتعبير التوكيدي</option>
+                <option value="bullying_social">التنمر والانسحاب الاجتماعي</option>
+                <option value="gifted_care">رعاية المتفوقين والموهوبين</option>
+                <option value="inclusion_support">تكيف الطلاب المدمجين وذوي الإعاقة</option>
+            </select>
+        </div>
+
+        <div id="aiSuggestionBox" class="bg-teal-50/70 border border-teal-200 rounded-xl p-3 space-y-1.5 text-gray-800"></div>
+
+        <div class="flex gap-2 flex-wrap">
+            <button type="button" onclick="applySuggestionToSession()" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-1.5 px-3 rounded-xl text-xs flex-1">➕ إرسال لسجل الجلسات</button>
+            <button type="button" onclick="copySuggestionText()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-1.5 px-3 rounded-xl text-xs">📋 نسخ</button>
+        </div>
+
+        <div class="border-t border-gray-100 pt-2 space-y-1.5">
+            <label for="aiQuickQuestion" class="font-bold text-teal-900 block">اسأل المساعد عن صياغة أو خطوة إرشادية:</label>
+            <div class="flex gap-1.5">
+                <input type="text" id="aiQuickQuestion" placeholder="مثال: كيف أكتب هدفاً سلوكياً؟" class="flex-1 p-2 rounded-xl border border-gray-300 text-xs" onkeydown="if(event.key==='Enter') answerQuickQuestion()">
+                <button type="button" onclick="answerQuickQuestion()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-3 rounded-xl text-xs">إرسال</button>
+            </div>
+            <p id="aiQuickAnswer" class="text-xs text-teal-950 bg-gray-50 p-2 rounded-lg border border-gray-200"></p>
+        </div>
+    </div>
+
+    <input type="file" id="importFileInput" class="hidden" accept=".json" onchange="handleImportFile(event)">
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const tabs = document.querySelectorAll('.tab-btn');
+        const slideNumber = document.getElementById('slide-number');
+        const syncStatus = document.getElementById('syncStatus');
+
+        window.onload = function() {
+            updateConnectionStatus();
+            initCloudSettings();
+            document.querySelectorAll('#editableArea .editable').forEach((el, index) => {
+                el.setAttribute('data-edit-id', 'element_' + index);
+            });
+            loadSavedData();
+            renderPlanSummary();
+            renderSessionsTable();
+            renderMeetingsTable();
+            generateSmartSuggestion();
+        };
+
+        // عرض حالة الاتصال فقط؛ لا يعني ذلك أن المزامنة السحابية مفعّلة.
+        function updateConnectionStatus() {
+            if (!syncStatus) return;
+            syncStatus.textContent = navigator.onLine ? '💾 حفظ محلي — متصل بالإنترنت' : '📴 حفظ محلي — دون إنترنت';
+            syncStatus.className = navigator.onLine
+                ? 'text-xs font-bold text-gray-700 bg-gray-100 px-2 py-1 rounded-lg'
+                : 'text-xs font-bold text-amber-800 bg-amber-100 px-2 py-1 rounded-lg';
+        }
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+
+        // منع إدخال نصوص المستخدم كـ HTML عند عرض سجل الجلسات والنتائج.
+        function escapeHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        function showSlide(index) {
+            slides[currentSlide].classList.remove('active');
+            if(tabs[currentSlide]) tabs[currentSlide].classList.remove('active');
+            
+            currentSlide = index;
+            if (currentSlide >= slides.length) currentSlide = 0;
+            if (currentSlide < 0) currentSlide = slides.length - 1;
+
+            slides[currentSlide].classList.add('active');
+            if(tabs[currentSlide]) {
+                tabs[currentSlide].classList.add('active');
+                tabs[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+
+            slideNumber.innerText = (currentSlide + 1) + " / " + slides.length;
+        }
+
+        function nextSlide() { showSlide(currentSlide + 1); }
+        function prevSlide() { showSlide(currentSlide - 1); }
+
+        let isEditMode = false;
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            
+            const activeSlide = slides[currentSlide];
+            const editableElements = activeSlide.querySelectorAll('.editable');
+            const editBtn = document.getElementById('editToggleBtn');
+            const saveBtn = document.getElementById('saveBtn');
+
+            editableElements.forEach(el => { el.contentEditable = isEditMode; });
+
+            if (isEditMode) {
+                document.body.classList.add('edit-mode-active');
+                editBtn.innerText = "❌ إلغاء التعديل";
+                editBtn.classList.replace('bg-amber-600', 'bg-red-600');
+                saveBtn.classList.remove('hidden');
+            } else {
+                document.body.classList.remove('edit-mode-active');
+                editBtn.innerText = "✏️ تعديل الصفحة";
+                editBtn.classList.replace('bg-red-600', 'bg-amber-600');
+                saveBtn.classList.add('hidden');
+            }
+        }
+
+        function saveData() {
+            syncStatus.innerText = "⏳ جاري الحفظ...";
+            
+            const savedDict = JSON.parse(localStorage.getItem('psychologicalPlan_local_db') || '{}');
+            
+            document.querySelectorAll('#editableArea .editable').forEach(el => {
+                const id = el.getAttribute('data-edit-id');
+                if (id) {
+                    savedDict[id] = el.innerHTML;
+                }
+            });
+
+            try {
+                localStorage.setItem('psychologicalPlan_local_db', JSON.stringify(savedDict));
+            } catch (error) {
+                alert('تعذّر الحفظ على هذا الجهاز. قد تكون مساحة التخزين ممتلئة أو غير متاحة.');
+                updateConnectionStatus();
+                return;
+            }
+            
+            syncStatus.innerText = "💾 تم الحفظ محليًا";
+            syncStatus.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-1 rounded-lg";
+            alert('✅ تم حفظ التعديلات بنجاح!');
+            toggleEditMode();
+        }
+
+        function loadSavedData() {
+            const savedDict = JSON.parse(localStorage.getItem('psychologicalPlan_local_db') || '{}');
+            
+            document.querySelectorAll('#editableArea .editable').forEach(el => {
+                const id = el.getAttribute('data-edit-id');
+                if (id && savedDict[id]) {
+                    el.innerHTML = savedDict[id];
+                }
+            });
+
+            syncStatus.innerText = "⚙️ جاهز";
+        }
+
+        function resetData() {
+            if (confirm('هل أنت متأكد من إلغاء كافة التعديلات والعودة للنسخة الأصلية؟')) {
+                localStorage.removeItem('psychologicalPlan_local_db');
+                localStorage.removeItem('psychologicalPlan_sessions');
+                location.reload();
+            }
+        }
+
+        function exportDataJSON() {
+            const data = {
+                textData: JSON.parse(localStorage.getItem('psychologicalPlan_local_db') || '{}'),
+                sessionsData: JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]'),
+                meetingsData: JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]')
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `نسخة_احتياطية_للخطط_والجلسات_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        function importDataJSON() {
+            document.getElementById('importFileInput').click();
+        }
+
+        function handleImportFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || typeof parsed !== 'object' || (!parsed.textData && !Array.isArray(parsed.sessionsData) && !Array.isArray(parsed.meetingsData))) throw new Error('ملف غير صالح');
+                    if (!confirm('سيتم استبدال البيانات المحلية الموجودة بالبيانات الموجودة في النسخة الاحتياطية. هل تريد المتابعة؟')) return;
+                    if (parsed.textData && typeof parsed.textData === 'object') localStorage.setItem('psychologicalPlan_local_db', JSON.stringify(parsed.textData));
+                    if (Array.isArray(parsed.sessionsData)) localStorage.setItem('psychologicalPlan_sessions', JSON.stringify(parsed.sessionsData));
+                    if (Array.isArray(parsed.meetingsData)) localStorage.setItem('psychologicalPlan_meetings', JSON.stringify(parsed.meetingsData));
+                    alert('✅ تم استرجاع النسخة الاحتياطية بنجاح!');
+                    location.reload();
+                } catch(err) {
+                    alert('❌ حدث خطأ أثناء استرجاع الملف.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* ================= المساعد الذكي والبحث في GitHub / السحابة ================= */
+        const CLOUD_ENDPOINT_KEY = 'psychologicalPlan_cloud_endpoint';
+
+        function initCloudSettings() {
+            const savedUrl = localStorage.getItem(CLOUD_ENDPOINT_KEY) || '';
+            const input = document.getElementById('cloudEndpointInput');
+            const badge = document.getElementById('cloudBadge');
+            if (input) input.value = savedUrl;
+            if (badge) {
+                badge.textContent = savedUrl
+                    ? (savedUrl.includes('github') ? '🐙 متصل بـ GitHub' : '☁️ متصل بالسحابة')
+                    : '💾 بحث محلي (أضف رابط GitHub Raw أو Apps Script)';
+            }
+        }
+
+        function saveCloudEndpoint() {
+            const input = document.getElementById('cloudEndpointInput');
+            const url = (input?.value || '').trim();
+            const isValid = !url ||
+                /^https:\/\/raw\.githubusercontent\.com\/.+/.test(url) ||
+                /^https:\/\/[a-zA-Z0-9-]+\.github\.io\/.+/.test(url) ||
+                /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url);
+
+            if (!isValid) {
+                alert('يرجى إدخال رابط GitHub Raw (https://raw.githubusercontent.com/...) أو GitHub Pages أو Google Apps Script صحيح.');
+                return;
+            }
+            localStorage.setItem(CLOUD_ENDPOINT_KEY, url);
+            initCloudSettings();
+            alert(url ? '✅ تم حفظ رابط البحث السحابي / GitHub بنجاح.' : 'تم مسح الرابط والعودة للبحث المحلي.');
+        }
+
+        async function searchCloudAndLocal() {
+            const queryInput = document.getElementById('aiCloudSearchInput');
+            const resultsBox = document.getElementById('aiCloudResults');
+            const q = (queryInput?.value || '').trim();
+            if (!resultsBox) return;
+
+            if (!q) {
+                resultsBox.innerHTML = '<p class="text-gray-500">اكتب كلمة البحث (اسم طالب، فصل، موضوع جلسة، أو شهر) ثم اضغط بحث.</p>';
+                return;
+            }
+
+            resultsBox.innerHTML = '<p class="text-sky-800 font-bold">⏳ جاري البحث في GitHub والسحابة والسجلات...</p>';
+            const combinedResults = [];
+            const qLower = q.toLocaleLowerCase('ar');
+            const endpoint = (localStorage.getItem(CLOUD_ENDPOINT_KEY) || '').trim();
+
+            // 1. البحث المباشر في GitHub أو Google Apps Script
+            if (endpoint && navigator.onLine) {
+                try {
+                    const targetUrl = endpoint.includes('script.google.com')
+                        ? `${endpoint}?q=${encodeURIComponent(q)}`
+                        : endpoint;
+
+                    const res = await fetch(targetUrl, { cache: 'no-store' });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const contentType = res.headers.get('content-type') || '';
+
+                    if (endpoint.includes('script.google.com')) {
+                        const data = await res.json();
+                        if (data && data.ok && Array.isArray(data.results)) {
+                            data.results.forEach(item => {
+                                combinedResults.push({
+                                    source: `☁️ سحابة (${item.source || 'Google Sheets'})`,
+                                    title: item.title || 'نتيجة سحابية',
+                                    details: item.details || '',
+                                    slideIndex: null
+                                });
+                            });
+                        }
+                    } else if (contentType.includes('application/json') || endpoint.endsWith('.json')) {
+                        const jsonData = await res.json();
+                        const items = Array.isArray(jsonData)
+                            ? jsonData
+                            : Array.isArray(jsonData.results)
+                            ? jsonData.results
+                            : Array.isArray(jsonData.records)
+                            ? jsonData.records
+                            : Array.isArray(jsonData.sessionsData)
+                            ? jsonData.sessionsData
+                            : [];
+
+                        items.forEach(item => {
+                            const title = item.title || item.student || item.name || 'سجل من GitHub';
+                            const details = item.details || item.goal || item.notes || JSON.stringify(item);
+                            const sourceLabel = item.category ? `🐙 GitHub (${item.category})` : '🐙 GitHub';
+                            if (`${title} ${details}`.toLocaleLowerCase('ar').includes(qLower)) {
+                                combinedResults.push({
+                                    source: sourceLabel,
+                                    title,
+                                    details,
+                                    slideIndex: null
+                                });
+                            }
+                        });
+                    } else {
+                        const rawText = await res.text();
+                        rawText.split(/\r?\n/).forEach((line, idx) => {
+                            if (line.trim() && line.toLocaleLowerCase('ar').includes(qLower)) {
+                                combinedResults.push({
+                                    source: '🐙 GitHub Raw',
+                                    title: `السطر ${idx + 1}`,
+                                    details: line.trim(),
+                                    slideIndex: null
+                                });
+                            }
+                        });
+                    }
+                } catch (err) {
+                    combinedResults.push({
+                        source: '⚠️ تنبيه GitHub / السحابة',
+                        title: 'تعذر الوصول إلى الرابط السحابي حالياً',
+                        details: 'تأكد من أن مستودع GitHub عام (Public) وأن الرابط مباشر (Raw JSON / Text) أو رابط Apps Script صحيح.',
+                        slideIndex: null
+                    });
+                }
+            }
+
+            // 2. البحث المحلي في الجلسات والاجتماعات والشرائح
+            const sessions = JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]');
+            sessions.forEach(s => {
+                const text = `${s.date} ${s.student} ${s.type} ${s.goal} ${s.notes}`;
+                if (text.toLocaleLowerCase('ar').includes(qLower)) {
+                    combinedResults.push({
+                        source: '📋 سجل الجلسات المحلي',
+                        title: `${s.student} (${s.date})`,
+                        details: `${s.goal} — ${s.notes || 'بدون ملاحظات'}`,
+                        slideIndex: 13
+                    });
+                }
+            });
+
+            const meetings = JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]');
+            meetings.forEach(m => {
+                const text = `${m.date} ${m.sessions} ${m.attendees} ${m.decisions}`;
+                if (text.toLocaleLowerCase('ar').includes(qLower)) {
+                    combinedResults.push({
+                        source: '🗓️ سجل الاجتماعات',
+                        title: `اجتماع ${m.date}`,
+                        details: `${m.sessions}: ${m.decisions}`,
+                        slideIndex: 13
+                    });
+                }
+            });
+
+            slides.forEach((slideEl, idx) => {
+                const slideText = slideEl.innerText || '';
+                if (slideText.toLocaleLowerCase('ar').includes(qLower)) {
+                    const heading = slideEl.querySelector('h1, h2')?.innerText || `الشريحة ${idx + 1}`;
+                    combinedResults.push({
+                        source: '📑 محتوى الخطة',
+                        title: heading,
+                        details: 'مطابقة داخل محتوى هذه الشريحة',
+                        slideIndex: idx
+                    });
+                }
+            });
+
+            if (combinedResults.length === 0) {
+                resultsBox.innerHTML = '<p class="text-gray-500">لا توجد نتائج مطابقة في GitHub أو السجلات المحلية.</p>';
+                return;
+            }
+
+            resultsBox.innerHTML = combinedResults.map(r => `
+                <div class="bg-white p-2 rounded-lg border border-sky-200 space-y-0.5">
+                    <div class="flex justify-between items-center gap-1">
+                        <span class="text-[10px] font-bold text-sky-800">${escapeHTML(r.source)}</span>
+                        ${r.slideIndex !== null ? `<button type="button" onclick="showSlide(${Number(r.slideIndex)})" class="text-[10px] bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded font-bold">فتح ↗</button>` : ''}
+                    </div>
+                    <div class="font-bold text-gray-900">${escapeHTML(r.title)}</div>
+                    <div class="text-gray-600 text-[11px]">${escapeHTML(r.details)}</div>
+                </div>
+            `).join('');
+        }
+
+        const assistantPresets = {
+            exam_anxiety: {
+                goal: 'خفض قلق الاختبار وتنظيم جدول المراجعة اليومي',
+                type: 'فردي - تحصيلي',
+                technique: 'الاسترخاء بالتنفس البطني (4-4-4) + تقنية بومودورو',
+                recommendation: 'تطبيق جدول مذاكرة مقسم لفترات قصيرة مع تمرين تنفس قبل المراجعة والاختبار ومتابعة بعد 7 أيام.'
+            },
+            low_motivation: {
+                goal: 'تعزيز الدافعية الدراسية وتحديد أهداف قصيرة المدى',
+                type: 'فردي - تحصيلي',
+                technique: 'الأهداف الذكية (SMART) + التعزيز الذاتي المتدرج',
+                recommendation: 'وضع هدف أسبوعي واضح وملموس، والتنسيق مع رائد الفصل ومعلم المادة لمتابعة التحسن التدريجي.'
+            },
+            anger_control: {
+                goal: 'الضبط الانفعالي والتعبير التوكيدي عن المشاعر',
+                type: 'فردي - سلوكي',
+                technique: 'رسالة الأنا (I-Message) + لعب الأدوار',
+                recommendation: 'تدريب الطالب على إيقاف الاستجابة الاندفاعية والتعبير بلغة حازمة دون إيذاء لفظي أو جسدي.'
+            },
+            bullying_social: {
+                goal: 'تنمية المهارات الاجتماعية والوقاية من التنمر',
+                type: 'جماعي - إرشادي',
+                technique: 'التعاطف الوجداني + مناقشة المواقف التفاعلية',
+                recommendation: 'إشراك الطالب في نشاط جماعي داعم وتدريبه على طلب المساعدة وطلب الدعم من الأخصائي عند التعرض للإساءة.'
+            },
+            gifted_care: {
+                goal: 'تنمية التفكير الناقد والوقاية من ضغوط الكمال المفرط',
+                type: 'رعاية تفوق',
+                technique: 'الحوار السقراطي + إسناد مهام قيادية إثرائية',
+                recommendation: 'توجيه الطالب نحو مشاريع بحثية أو قيادة مجموعات الأقران مع الموازنة بين الإنجاز والراحة.'
+            },
+            inclusion_support: {
+                goal: 'دعم التكيف المدرسي والاندماج الإيجابي مع الأقران',
+                type: 'متابعة دمج',
+                technique: 'الدعم النفسي المتدرج + التنسيق التربوي والأسري',
+                recommendation: 'متابعة التكيف الصفي وتيسير المهام التعليمية بالتعاون مع المعلمين وولي الأمر لضمان بيئة داعمة.'
+            }
+        };
+
+        let currentSuggestionObj = assistantPresets.exam_anxiety;
+
+        function toggleAssistant() {
+            const panel = document.getElementById('smartAssistantPanel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                generateSmartSuggestion();
+            }
+        }
+
+        function generateSmartSuggestion() {
+            const key = document.getElementById('aiCaseTopic')?.value || 'exam_anxiety';
+            const preset = assistantPresets[key] || assistantPresets.exam_anxiety;
+            currentSuggestionObj = preset;
+            const box = document.getElementById('aiSuggestionBox');
+            if (!box) return;
+            box.innerHTML = `
+                <div><strong class="text-teal-900">🎯 الهدف المقترح:</strong> ${escapeHTML(preset.goal)}</div>
+                <div><strong class="text-teal-900">💡 الفنية الإرشادية:</strong> ${escapeHTML(preset.technique)}</div>
+                <div><strong class="text-teal-900">📌 التوصية / الواجب:</strong> ${escapeHTML(preset.recommendation)}</div>
+            `;
+        }
+
+        function applySuggestionToSession() {
+            const goalInput = document.getElementById('sessGoal');
+            const notesInput = document.getElementById('sessNotes');
+            const typeSelect = document.getElementById('sessType');
+            const dateInput = document.getElementById('sessDate');
+
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+            if (goalInput) goalInput.value = currentSuggestionObj.goal;
+            if (notesInput) notesInput.value = `${currentSuggestionObj.technique} — ${currentSuggestionObj.recommendation}`;
+            if (typeSelect) {
+                const matchingOption = Array.from(typeSelect.options).find(opt => opt.value === currentSuggestionObj.type);
+                if (matchingOption) typeSelect.value = currentSuggestionObj.type;
+            }
+
+            showSlide(13);
+            if (goalInput) goalInput.focus();
+            alert('تم نقل المقترح إلى نموذج تسجيل الجلسة؛ أكمل اسم الطالب ثم اضغط «إضافة للسجل».');
+        }
+
+        function copySuggestionText() {
+            const text = `الهدف: ${currentSuggestionObj.goal}\nالفنية: ${currentSuggestionObj.technique}\nالتوصية: ${currentSuggestionObj.recommendation}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => alert('تم نسخ المقترح بنجاح.')).catch(() => alert('تعذر النسخ التلقائي؛ يمكنك التحديد والنسخ يدوياً.'));
+            } else {
+                alert(text);
+            }
+        }
+
+        function answerQuickQuestion() {
+            const qInput = document.getElementById('aiQuickQuestion');
+            const ansEl = document.getElementById('aiQuickAnswer');
+            if (!qInput || !ansEl) return;
+            const q = qInput.value.trim();
+            if (!q) {
+                ansEl.textContent = 'اكتب سؤالك أولاً ليقدم لك المساعد توجيهاً سريعاً.';
+                return;
+            }
+
+            let reply = 'ابدأ بتحديد سلوك قابل للملاحظة والقياس، ثم اختر فنية إرشادية مناسبة لعمر الطالب وطبيعة الموقف، وحدد موعد متابعة واضحاً في سجل الجلسات.';
+            if (q.includes('هدف')) {
+                reply = 'صِغ الهدف السلوكي بفعل إجرائي واضح ومحدد بوقت، مثل: «أن يمارس الطالب تمرين التنفس الهادئ قبل بدء الاختبار لمدة 3 دقائق».';
+            } else if (q.includes('قلق') || q.includes('امتحان')) {
+                reply = 'للتعامل مع قلق الامتحان: فرّق بين القلق الدافع والمعطل، درّب الطالب على التنفس البطني وتقسيم المراجعة، وراجع الشريحة 4 (خطة ديسمبر).';
+            } else if (q.includes('غضب') || q.includes('انفعال')) {
+                reply = 'لضبط الانفعال: رصّد المحفزات أولاً، ثم درّب الطالب على التعبير التوكيدي بأسلوب «أشعر بـ... عندما... وأفضل أن...» كما في الشريحة 2.';
+            } else if (q.includes('اجتماع') || q.includes('15')) {
+                reply = 'يُفضّل مراجعة الجلسات المنفذة والمتأخرات كل 15 يوماً وتوثيق القرارات والتوصيات في «سجل الاجتماعات الدورية».';
+            }
+
+            ansEl.textContent = reply;
+        }
+        /* ================================================================== */
+
+        let editingMeetingId = null;
+
+        function addMeetingRecord() {
+            const date = document.getElementById('meetingDate').value || new Date().toISOString().slice(0,10);
+            const sessions = document.getElementById('meetingSessions').value.trim();
+            const attendees = document.getElementById('meetingAttendees').value.trim();
+            const decisions = document.getElementById('meetingDecisions').value.trim();
+            if (!sessions || !decisions) { alert('يرجى تحديد جلسات أو موضوعات الخطة وكتابة القرارات والتوصيات.'); return; }
+            const meetings = JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]');
+            if (editingMeetingId !== null) {
+                const index = meetings.findIndex(m => Number(m.id) === Number(editingMeetingId));
+                if (index < 0) { alert('لم يتم العثور على الاجتماع المطلوب تعديله.'); cancelMeetingEdit(); return; }
+                meetings[index] = { ...meetings[index], date, sessions, attendees, decisions };
+            } else {
+                meetings.push({ id: Date.now(), date, sessions, attendees, decisions });
+            }
+            localStorage.setItem('psychologicalPlan_meetings', JSON.stringify(meetings));
+            cancelMeetingEdit();
+            renderMeetingsTable();
+        }
+
+        function renderMeetingsTable() {
+            const meetings = JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]');
+            const tbody = document.getElementById('meetingsTableBody');
+            if (!tbody) return;
+            if (!meetings.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center p-3 text-gray-500">لا توجد اجتماعات مسجلة حتى الآن.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = meetings.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).map(m => `
+                <tr><td class="p-2 border border-indigo-200">${escapeHTML(m.date)}</td><td class="p-2 border border-indigo-200">${escapeHTML(m.sessions)}</td><td class="p-2 border border-indigo-200">${escapeHTML(m.attendees || '-')}</td><td class="p-2 border border-indigo-200">${escapeHTML(m.decisions)}</td><td class="p-2 border border-indigo-200 no-print text-center"><button onclick="editMeetingRecord(${Number(m.id)})" class="text-indigo-700 font-bold ml-2">تعديل</button><button onclick="deleteMeetingRecord(${Number(m.id)})" class="text-red-600 font-bold">حذف</button></td></tr>`).join('');
+            renderPlanSummary();
+        }
+
+        // تصدير سجل الاجتماعات إلى CSV متوافق مع Excel.
+        function exportMeetingsCSV() {
+            const meetings = JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]');
+            if (!meetings.length) {
+                alert('لا توجد اجتماعات مسجلة لتصديرها.');
+                return;
+            }
+            const headers = ['التاريخ', 'جلسات / موضوعات الخطة', 'الحضور', 'القرارات والتوصيات'];
+            const cell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+            const rows = meetings.slice().sort((a,b) => String(a.date).localeCompare(String(b.date)))
+                .map(m => [m.date, m.sessions, m.attendees || '', m.decisions]);
+            const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(cell).join(',')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `سجل_الاجتماعات_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function editMeetingRecord(id) {
+            const meetings = JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]');
+            const meeting = meetings.find(m => Number(m.id) === Number(id));
+            if (!meeting) { alert('لم يتم العثور على الاجتماع.'); return; }
+            editingMeetingId = meeting.id;
+            document.getElementById('meetingDate').value = meeting.date || '';
+            document.getElementById('meetingSessions').value = meeting.sessions || '';
+            document.getElementById('meetingAttendees').value = meeting.attendees || '';
+            document.getElementById('meetingDecisions').value = meeting.decisions || '';
+            document.getElementById('meetingSaveButton').textContent = 'حفظ التعديلات';
+            document.getElementById('meetingCancelEdit').classList.remove('hidden');
+            document.getElementById('meetingSessions').focus();
+        }
+
+        function cancelMeetingEdit() {
+            editingMeetingId = null;
+            ['meetingDate','meetingSessions','meetingAttendees','meetingDecisions'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('meetingSaveButton').textContent = 'تسجيل الاجتماع';
+            document.getElementById('meetingCancelEdit').classList.add('hidden');
+        }
+
+        function deleteMeetingRecord(id) {
+            if (!confirm('هل تريد حذف هذا الاجتماع من السجل؟')) return;
+            const meetings = JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]').filter(m => Number(m.id) !== Number(id));
+            localStorage.setItem('psychologicalPlan_meetings', JSON.stringify(meetings));
+            renderMeetingsTable();
+        }
+
+        function addSessionRecord() {
+            const date = document.getElementById('sessDate').value || new Date().toISOString().slice(0,10);
+            const student = document.getElementById('sessStudent').value.trim();
+            const type = document.getElementById('sessType').value;
+            const goal = document.getElementById('sessGoal').value.trim();
+            const notes = document.getElementById('sessNotes').value.trim();
+            const dueDate = document.getElementById('sessDueDate').value;
+            const status = document.getElementById('sessStatus').value;
+
+            if (!student || !goal) {
+                alert('يرجى كتابة اسم الطالب وموضوع الجلسة على الأقل.');
+                return;
+            }
+
+            const sessions = JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]');
+            sessions.push({ id: Date.now(), date, student, type, goal, notes, dueDate, status });
+            localStorage.setItem('psychologicalPlan_sessions', JSON.stringify(sessions));
+
+            document.getElementById('sessStudent').value = '';
+            document.getElementById('sessGoal').value = '';
+            document.getElementById('sessNotes').value = '';
+            document.getElementById('sessDueDate').value = '';
+            document.getElementById('sessStatus').value = 'لم تبدأ';
+
+            renderSessionsTable();
+            renderPlanSummary();
+        }
+
+        function renderSessionsTable() {
+            const sessions = JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]');
+            const tbody = document.getElementById('sessionsTableBody');
+            const search = (document.getElementById('sessionSearch')?.value || '').trim().toLocaleLowerCase('ar');
+            const count = document.getElementById('sessionCount');
+            if (!tbody) return;
+
+            const filtered = sessions.filter(s =>
+                [s.date, s.student, s.type, s.goal, s.notes, s.status, s.dueDate].some(value =>
+                    String(value ?? '').toLocaleLowerCase('ar').includes(search)
+                )
+            );
+            if (count) count.textContent = `عرض ${filtered.length} من ${sessions.length} جلسة`;
+
+            if (filtered.length === 0) {
+                const message = sessions.length === 0 ? 'لا توجد جلسات مسجلة حتى الآن.' : 'لا توجد نتائج مطابقة للبحث.';
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-gray-500">${message}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => `
+                <tr>
+                    <td class="p-2 border border-green-200">${escapeHTML(s.date)}</td>
+                    <td class="p-2 border border-green-200 font-bold">${escapeHTML(s.student)}</td>
+                    <td class="p-2 border border-green-200"><span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-xs font-bold">${escapeHTML(s.type)}</span></td>
+                    <td class="p-2 border border-green-200">${escapeHTML(s.goal)}</td>
+                    <td class="p-2 border border-green-200">${escapeHTML(s.notes || '-')}</td>
+                    <td class="p-2 border border-green-200">${escapeHTML(s.status || 'لم تبدأ')}<br><small>${escapeHTML(s.dueDate || 'لا يوجد موعد')}</small></td>
+                    <td class="p-2 border border-green-200 no-print text-center whitespace-nowrap">
+                        <button onclick="editSessionRecord(${Number(s.id)})" class="text-blue-700 hover:text-blue-900 font-bold text-xs ml-2">تعديل ✏️</button>
+                        <button onclick="deleteSessionRecord(${Number(s.id)})" class="text-red-600 hover:text-red-800 font-bold text-xs">حذف ❌</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // تصدير النتائج الظاهرة حاليًا (مع احترام نص البحث) إلى ملف CSV يفتح في Excel.
+        function exportSessionsCSV() {
+            const sessions = JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]');
+            const search = (document.getElementById('sessionSearch')?.value || '').trim().toLocaleLowerCase('ar');
+            const filtered = sessions.filter(s =>
+                [s.date, s.student, s.type, s.goal, s.notes, s.status, s.dueDate].some(value =>
+                    String(value ?? '').toLocaleLowerCase('ar').includes(search)
+                )
+            );
+            if (!filtered.length) {
+                alert('لا توجد جلسات لتصديرها.');
+                return;
+            }
+            const headers = ['التاريخ', 'اسم الطالب / الفصل', 'نوع الجلسة', 'الموضوع / الهدف', 'التوصيات والنتائج', 'الحالة', 'موعد المتابعة'];
+            const cell = value => `"${String(value ?? '').replace(/"/g, '""')}"`;
+            const csv = '\uFEFF' + [headers, ...filtered.map(s => [s.date, s.student, s.type, s.goal, s.notes, s.status || 'لم تبدأ', s.dueDate || ''])]
+                .map(row => row.map(cell).join(',')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `سجل_الجلسات_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        // تعديل جلسة موجودة مع الاحتفاظ بمعرّفها الأصلي.
+        function editSessionRecord(id) {
+            const sessions = JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]');
+            const session = sessions.find(s => Number(s.id) === Number(id));
+            if (!session) {
+                alert('لم يتم العثور على الجلسة المطلوبة.');
+                return;
+            }
+
+            const date = prompt('تاريخ الجلسة (YYYY-MM-DD):', session.date || '');
+            if (date === null) return;
+            const student = prompt('اسم الطالب / الفصل:', session.student || '');
+            if (student === null) return;
+            const type = prompt('نوع الجلسة:', session.type || '');
+            if (type === null) return;
+            const goal = prompt('موضوع / هدف الجلسة:', session.goal || '');
+            if (goal === null) return;
+            const notes = prompt('التوصيات والنتائج:', session.notes || '');
+            if (notes === null) return;
+            const status = prompt('الحالة (لم تبدأ / تمت / مؤجلة):', session.status || 'لم تبدأ');
+            if (status === null) return;
+            const dueDate = prompt('موعد المتابعة المستهدف (YYYY-MM-DD):', session.dueDate || '');
+            if (dueDate === null) return;
+
+            if (!student.trim() || !goal.trim()) {
+                alert('اسم الطالب وموضوع الجلسة مطلوبان؛ لم يتم حفظ التعديل.');
+                return;
+            }
+
+            const index = sessions.findIndex(s => Number(s.id) === Number(id));
+            if (index < 0) {
+                alert('تعذر العثور على الجلسة أثناء الحفظ.');
+                return;
+            }
+            sessions[index] = { ...sessions[index], date: date.trim(), student: student.trim(), type: type.trim(), goal: goal.trim(), notes: notes.trim(), status: status.trim() || 'لم تبدأ', dueDate: dueDate.trim() };
+            try {
+                localStorage.setItem('psychologicalPlan_sessions', JSON.stringify(sessions));
+                renderSessionsTable();
+                renderPlanSummary();
+                alert('تم تحديث بيانات الجلسة.');
+            } catch (err) {
+                alert('تعذر حفظ التعديل في هذا الجهاز. تأكد من توفر مساحة تخزين.');
+            }
+        }
+
+        function deleteSessionRecord(id) {
+            if (confirm('هل ترغب في حذف هذه الجلسة من السجل؟')) {
+                let sessions = JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]');
+                sessions = sessions.filter(s => s.id !== id);
+                localStorage.setItem('psychologicalPlan_sessions', JSON.stringify(sessions));
+                renderSessionsTable();
+                renderPlanSummary();
+            }
+        }
+
+        function renderPlanSummary() {
+            const sessions = JSON.parse(localStorage.getItem('psychologicalPlan_sessions') || '[]');
+            const meetings = JSON.parse(localStorage.getItem('psychologicalPlan_meetings') || '[]');
+            const today = new Date().toISOString().slice(0,10);
+            const month = today.slice(0,7);
+            const monthly = sessions.filter(s => String(s.date || '').startsWith(month));
+            const completed = sessions.filter(s => s.status === 'تمت').length;
+            const overdue = sessions.filter(s => s.status !== 'تمت' && s.dueDate && s.dueDate < today).length;
+            const cards = [['إجمالي الجلسات', sessions.length], ['جلسات هذا الشهر', monthly.length], ['جلسات تمت', completed], ['متابعات متأخرة', overdue]];
+            const box = document.getElementById('planSummary');
+            if (box) box.innerHTML = cards.map(([label,value]) => `<div class="bg-white rounded-lg border border-amber-200 p-3"><div class="text-gray-600">${label}</div><strong class="text-xl">${value}</strong></div>`).join('');
+            const notice = document.getElementById('nextMeetingNotice');
+            if (notice) {
+                const latest = meetings.map(m => String(m.date || '')).filter(Boolean).sort().pop();
+                if (!latest) notice.textContent = 'لم يُسجل اجتماع بعد. يُقترح تحديد موعد متابعة بعد 15 يومًا من بدء الخطة أو آخر مراجعة.';
+                else { const d = new Date(latest + 'T12:00:00'); d.setDate(d.getDate()+15); notice.textContent = `موعد المتابعة الدوري المقترح (بعد 15 يومًا من آخر اجتماع مسجل): ${d.toISOString().slice(0,10)}`; }
+            }
+        }
+
+        function calculateQuiz() {
+            const student = document.getElementById('quizStudentName').value.trim();
+            const cls = document.getElementById('quizStudentClass').value.trim();
+            
+            if (!student) {
+                alert('يرجى إدخال اسم الطالب أولاً.');
+                return;
+            }
+
+            const selects = document.querySelectorAll('.quiz-score');
+            let total = 0;
+            selects.forEach(s => total += parseInt(s.value));
+
+            let category = "";
+            let recommendation = "";
+
+            if (total >= 16) {
+                category = "التكيف ممتاز (مرتفع)";
+                recommendation = "توجيه الطالب لبرامج رعاية المتفوقين أو الموهوبين وإسناد أدوار قيادية له.";
+            } else if (total >= 11) {
+                category = "التكيف متوسط";
+                recommendation = "متابعة دورية بسيطة مع تعزيز مهارات التكيف والدافعية الدراسية.";
+            } else {
+                category = "يحتاج إلى تدخل إرشادي (منخفض)";
+                recommendation = "فتح حالة فردية وتحويل الطالب لبرنامج الدعم النفسي/التحصيلي وتعيين جلسات متابعة.";
+            }
+
+            const resDiv = document.getElementById('quizResult');
+            resDiv.classList.remove('hidden');
+            resDiv.innerHTML = `
+                📌 <strong>النتيجة للطالب (${escapeHTML(student)} - ${escapeHTML(cls || 'غير محدد')}):</strong> ${total} / 20 درجة<br>
+                🏷️ <strong>التصنيف:</strong> ${category}<br>
+                💡 <strong>التوصية الإرشادية:</strong> ${recommendation}
+            `;
+        }
+    </script>
+</body>
+</html>
